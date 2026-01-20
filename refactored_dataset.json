@@ -1,0 +1,11 @@
+[
+  {
+    "subject": "COMP 102",
+    "question": "What is a computer program?",
+    "exam_mode_answer": "** A computer program is a set of instructions written in a programming language that tells the computer how to perform a specific task or solve a problem.",
+    "guided_mode_answer": "To approach this question, let's break it down. \n\nFirst, consider what a \"program\" means in a general sense. Is it a set of instructions, a plan, or perhaps a sequence of actions designed to achieve a specific goal? How might this concept apply to a computer?\n\nThink about how you interact with a computer. You provide it with instructions, whether by typing, clicking, or giving voice commands. The computer then responds based on those instructions. What is it about the computer that allows it to understand and execute these instructions?\n\nNow, imagine you were to write down a list of steps for someone to follow to accomplish a task, like making a sandwich. This list would serve as a guide, telling the person exactly what to do, in what order. Could something similar exist for a computer, allowing it to perform tasks on its own?\n\nFinally, reflect on the term \"computer program\" itself. Does it imply a level of autonomy, where the computer can operate based on predefined rules or instructions without constant human intervention? If so, what might these instructions look like, and how would they be communicated to the computer?",
+    "context": "",
+    "marks": 2,
+    "unit": "Unit 4"
+  }
+]
