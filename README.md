@@ -1,28 +1,35 @@
-# Data Pipeline for Gemma Model Fine-Tuning
+# Data Pipeline for Gemma Model Fine-Tuning (Offline Version)
 
-This project contains a data pipeline for processing educational materials to create a fine-tuning dataset for a Gemma model. The pipeline includes PDF parsing, semantic unit matching, synthetic data generation, and JSONL export.
+This project contains a data pipeline for processing educational materials to create a fine-tuning dataset for a Gemma model. The pipeline includes PDF parsing, semantic unit matching, synthetic data generation, and JSONL export, all designed to run offline with a local LLM.
 
 ## How to Generate the Dataset
 
 To generate the full dataset, please follow these steps:
 
-### 1. Install Dependencies
+### 1. Install and Run a Local LLM with Ollama
+
+This pipeline uses a local Large Language Model (LLM) through Ollama.
+
+1.  **Install Ollama:** Follow the instructions on the [Ollama website](https://ollama.ai/) to download and install Ollama for your operating system.
+2.  **Download a Model:** Once Ollama is running, open your terminal and pull a model. We recommend `gemma:7b` as a starting point.
+    ```bash
+    ollama pull gemma:7b
+    ```
+    You can also use other models like `llama3:8b` or `mistral`. Make sure the model is running and accessible before proceeding.
+
+### 2. Install Dependencies
 
 Install the necessary Python libraries using pip:
 
 ```bash
-pip install pdfplumber groq
+pip install pdfplumber ollama
 ```
 
-### 2. Set the Groq API Key
+### 3. Configure the Model in the Scripts
 
-You will need a Groq API key to run the data generation scripts. Set it as an environment variable in your terminal:
+Before running the pipeline, open `refactor_data.py` and `expand_data.py` and set the `OLLAMA_MODEL` variable at the top of each file to the name of the model you are using (e.g., `'gemma:7b'`).
 
-```bash
-export GROQ_API_KEY='YOUR_API_KEY_HERE'
-```
-
-### 3. Run the Data Pipeline Scripts
+### 4. Run the Data Pipeline Scripts
 
 The data pipeline is executed by running a series of Python scripts in the following order. Please ensure you run them in this sequence, as each script's output is the next one's input.
 
@@ -30,7 +37,7 @@ The data pipeline is executed by running a series of Python scripts in the follo
     ```bash
     python process_pdfs.py
     ```
-2.  **Refactor Data:** This script matches questions from the `structured_dataset.json` file to the syllabus units using a semantic keyphrase approach with an LLM. It also generates Socratic-style "Guided Mode" answers.
+2.  **Refactor Data:** This script matches questions from the `structured_dataset.json` file to the syllabus units using a semantic keyphrase approach with your local LLM. It also generates Socratic-style "Guided Mode" answers.
     ```bash
     python refactor_data.py
     ```
@@ -43,9 +50,7 @@ The data pipeline is executed by running a series of Python scripts in the follo
     python export_to_jsonl.py
     ```
 
-**Note on API Rate Limits:** The `refactor_data.py` and `expand_data.py` scripts make a large number of calls to the Groq API. If you encounter rate-limiting errors, you may need to run these scripts in batches (e.g., by modifying them to process a subset of the data at a time) or wait for your API quota to reset.
-
-### 4. Locate the Final Dataset
+### 5. Locate the Final Dataset
 
 The final, fine-tuning-ready dataset will be located at:
 
