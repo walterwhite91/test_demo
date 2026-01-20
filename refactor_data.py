@@ -1,21 +1,25 @@
 
 import json
-import os
-from groq import Groq
+import ollama
+import time
+
+# --- Configuration ---
+# Set the name of the local model you are using with Ollama.
+# Examples: 'gemma:7b', 'llama3:8b', 'mistral'
+OLLAMA_MODEL = 'gemma:7b'
+# ---------------------
 
 def find_best_unit(question, syllabus):
     """
-    Finds the best unit for a given question using a semantic keyphrase approach with LLM.
+    Finds the best unit for a given question using a semantic keyphrase approach with a local LLM.
     """
-    client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
-
     # Format the syllabus for the prompt
     syllabus_str = ""
     for unit, topics in syllabus.items():
-        syllabus_str += f"{unit}:\n"
+        syllabus_str += f"{unit}:\\n"
         for topic in topics:
-            syllabus_str += f"- {topic}\n"
-        syllabus_str += "\n"
+            syllabus_str += f"- {topic}\\n"
+        syllabus_str += "\\n"
 
     prompt = f"""
     Here is a syllabus:
@@ -28,37 +32,36 @@ def find_best_unit(question, syllabus):
     Please respond with only the unit name (e.g., 'Unit 1').
     """
     try:
-        chat_completion = client.chat.completions.create(
-            messages=[{"role": "user", "content": prompt}],
-            model="llama-3.3-70b-versatile",
+        response = ollama.chat(
+            model=OLLAMA_MODEL,
+            messages=[{'role': 'user', 'content': prompt}]
         )
-        response = chat_completion.choices[0].message.content.strip()
+        unit_response = response['message']['content'].strip()
         # Basic validation to ensure the response is a plausible unit
-        if response in syllabus:
-            return response
+        if unit_response in syllabus:
+            return unit_response
         else:
             # Fallback if the model returns something unexpected
-            print(f"Warning: Model returned an invalid unit '{response}'. Falling back to keyword search.")
-            return None # Allow it to be logged as excluded
+            print(f"Warning: Model returned an invalid unit '{unit_response}'. Question will be excluded.")
+            return None
     except Exception as e:
         print(f"Error during semantic unit matching: {e}")
         return None
 
 def generate_guided_mode(question):
     """
-    Generates a Socratic-style guided mode answer using the Groq API.
+    Generates a Socratic-style guided mode answer using a local LLM.
     """
-    client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
-    chat_completion = client.chat.completions.create(
-        messages=[
-            {
-                "role": "user",
-                "content": f"Generate a Socratic-style guided mode answer for the following question. Do not provide the answer directly. Instead, ask leading questions or give conceptual hints. \n\nQuestion: {question}",
-            }
-        ],
-        model="llama-3.3-70b-versatile",
-    )
-    return chat_completion.choices[0].message.content
+    prompt = f"Generate a Socratic-style guided mode answer for the following question. Do not provide the answer directly. Instead, ask leading questions or give conceptual hints. \\n\\nQuestion: {question}"
+    try:
+        response = ollama.chat(
+            model=OLLAMA_MODEL,
+            messages=[{'role': 'user', 'content': prompt}]
+        )
+        return response['message']['content']
+    except Exception as e:
+        print(f"Error generating guided mode answer: {e}")
+        return "" # Return an empty string on failure
 
 def main():
     with open('structured_dataset.json', 'r') as f:
@@ -70,7 +73,6 @@ def main():
     refactored_data = []
     excluded_questions = []
 
-    import time
     for i, item in enumerate(dataset):
         print(f"Processing item {i+1}/{len(dataset)}: {item['question']}")
         subject = item['subject'].split(' ')[0]
@@ -88,12 +90,14 @@ def main():
         else:
             excluded_questions.append(question)
 
-    with open('refactored_dataset.json', 'w') as f:
+        time.sleep(0.1) # Small delay to be nice to the local server
+
+    with open('refactored_data.json', 'w') as f:
         json.dump(refactored_data, f, indent=2)
 
     with open('excluded_questions.txt', 'w') as f:
         for question in excluded_questions:
-            f.write(f"{question}\n")
+            f.write(f"{question}\\n")
 
 if __name__ == "__main__":
     main()
